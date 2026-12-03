@@ -26,6 +26,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--nav-height) + 10px);
 }
 
 :root {
@@ -194,7 +195,7 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   z-index: 1001;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .sidebar-overlay.active { opacity: 1; visibility: visible; }
@@ -210,8 +211,8 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   z-index: 1002;
   box-shadow: -5px 0 25px rgba(0,0,0,0.15);
   /* SMOOTH transform-based slide (GPU accelerated, no layout jank) */
-  transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -219,7 +220,7 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
-.mobile-sidebar.active { transform: translateX(0); }
+.mobile-sidebar.active { transform: translate3d(0, 0, 0); }
 
 /* Sidebar header — clean, bordered, with logo + close */
 .mobile-sidebar-header {
@@ -237,7 +238,6 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   -webkit-text-stroke: 2px #111111;
   text-shadow: 1.5px 1.5px 0 #111111;
 }
-body.dark .mobile-sidebar-header .brand-logo { display:block; width:172px; max-height:48px; object-fit:contain; }
 .logo-text {
   -webkit-text-stroke: 1.8px #ffffff;
   text-shadow: 1.5px 1.5px 0 #ffffff;
@@ -781,6 +781,10 @@ body.dark .blogPts > *:hover {
   .container { padding: 1rem 1rem; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mobile-sidebar, .sidebar-overlay { transition-duration: 0.01ms; }
+}
 </style>
 </head>
 <body>
@@ -1005,28 +1009,28 @@ body.dark .blogPts > *:hover {
       <!-- Socials -->
       <div class="footer-col">
         <h4>Socials</h4>
-        <a href="/blog/"><i class="fab fa-telegram"></i> Telegram</a>
-        <a href="/blog/"><i class="fab fa-youtube"></i> YouTube</a>
-        <a href="/blog/"><i class="fab fa-instagram"></i> Instagram</a>
-        <a href="/blog/"><i class="fab fa-facebook"></i> Facebook</a>
+        <a href="#"><i class="fab fa-telegram"></i> Telegram</a>
+        <a href="#"><i class="fab fa-youtube"></i> YouTube</a>
+        <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+        <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
       </div>
       <!-- Sports -->
       <div class="footer-col">
         <h4>Sports</h4>
-        <a href="/blog/">Cricket</a>
-        <a href="/blog/">Football</a>
-        <a href="/blog/">EPL</a>
-        <a href="/blog/">La Liga</a>
-        <a href="/blog/">Others</a>
+        <a href="#">Cricket</a>
+        <a href="#">Football</a>
+        <a href="#">EPL</a>
+        <a href="#">La Liga</a>
+        <a href="#">Others</a>
       </div>
       <!-- Support -->
       <div class="footer-col">
         <h4>Support</h4>
-        <a href="/blog/">Contact Us</a>
-        <a href="/blog/">About Us</a>
-        <a href="/blog/">DMCA</a>
-        <a href="/blog/">Disclaimer</a>
-        <a href="/blog/">Privacy Policy</a>
+        <a href="#">Contact Us</a>
+        <a href="#">About Us</a>
+        <a href="#">DMCA</a>
+        <a href="#">Disclaimer</a>
+        <a href="#">Privacy Policy</a>
       </div>
     </div>
     <div class="footer-bottom" id="footerText">
@@ -1109,26 +1113,19 @@ document.querySelectorAll('.mobile-nav-item').forEach(link => {
   link.addEventListener('click', closeSidebar);
 });
 
-/* ---------- SMOOTH SCROLL ---------- */
+/* ---------- NATIVE SMOOTH SCROLL ---------- */
 document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(link => {
-  link.addEventListener('click', function(e) {
+  link.addEventListener('click', function(event) {
     const targetId = this.getAttribute('href');
-    if (targetId.startsWith('#') && targetId !== '#articles-link') {
-      e.preventDefault();
-      const targetElement = document.querySelector(targetId);
-      if (targetElement) {
-        const offset = 80; 
-        const elementPosition = targetElement.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - offset;
-        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-        
-        document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-        if (this.classList.contains('nav-item')) this.classList.add('active');
-      }
-    }
+    if (!targetId || !targetId.startsWith('#') || targetId === '#articles-link') return;
+    const target = document.querySelector(targetId);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+    if (this.classList.contains('nav-item')) this.classList.add('active');
   });
 });
-
 /* ---------- MATCHES WIDGET (Raw JS) ---------- */
 const SPORTS = {
     football: { url: 'https://football-feed.pages.dev/matchfeed.json', label: 'Football Matches' },
@@ -1598,6 +1595,8 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
+
 
 
 
