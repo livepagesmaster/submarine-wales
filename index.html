@@ -85,7 +85,7 @@ body {
 
 /* Logo */
 .brand-logo { display: block; width: 172px; max-height: 48px; object-fit: contain; }
-.mobile-sidebar-header .brand-logo { width: 144px; max-height: 40px; }
+.mobile-sidebar-header .brand-logo { width: 144px; max-height: 40px; position: absolute; left: 50%; transform: translateX(-50%); }
 .navbar-left { 
   display: flex; 
   align-items: center; 
@@ -190,12 +190,11 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
 .sidebar-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(2px);
+  background: rgba(0, 0, 0, 0.45);
   z-index: 1001;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.28s ease, visibility 0.28s ease;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .sidebar-overlay.active { opacity: 1; visibility: visible; }
@@ -204,15 +203,16 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   position: fixed;
   top: 0;
   right: 0;
-  width: 60%;
+  width: 300px;
   max-width: 85vw;
   height: 100vh;
+  height: 100dvh;
   background: var(--surface);
   z-index: 1002;
-  box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+  box-shadow: -6px 0 16px rgba(0,0,0,0.08), -3px 0 6px -4px rgba(0,0,0,0.12), -9px 0 28px 8px rgba(0,0,0,0.05);
   /* SMOOTH transform-based slide (GPU accelerated, no layout jank) */
   transform: translate3d(100%, 0, 0);
-  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s ease;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -227,11 +227,13 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 20px;
+  position: relative;
+  justify-content: center;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   flex-shrink: 0;
-  min-height: 64px;
+  min-height: 73px;
 }
 .logo-text {
   font-size: 1.3rem;
@@ -244,10 +246,14 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   color: #111111;
 }
 .mobile-sidebar-close { 
-  background: none; 
-  border: none; 
-  color: var(--text); 
-  font-size: 1.2rem; 
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 1.2rem;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   outline: none;
@@ -275,10 +281,10 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  color: var(--text);
+  color: var(--text-muted);
   font-size: 15px;
-  font-weight: 500;
-  border-radius: 8px;
+  font-weight: 400;
+  border-radius: 6px;
   cursor: pointer;
   transition: background .2s, color .2s;
   text-decoration: none;
@@ -292,13 +298,13 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   transition: color .2s;
 }
 .drawer-menu-item:hover {
-  background: rgba(67, 56, 202, 0.06);
-  color: var(--primary);
+  background: rgba(255, 0, 55, 0.07);
+  color: #c05a70;
 }
 .drawer-menu-item:hover i { color: var(--primary); }
 body.dark .drawer-menu-item:hover {
-  background: rgba(129, 140, 248, 0.1);
-  color: #818cf8;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3a6b7;
 }
 body.dark .drawer-menu-item:hover i { color: #818cf8; }
 
@@ -329,6 +335,8 @@ body.dark .drawer-menu-item:hover i { color: #818cf8; }
   transition: background .15s, border-color .15s;
   text-align: left;
 }
+.mobile-theme-btn.drawer-menu-item { background: transparent; border: 0; color: var(--text-muted); font-weight: 400; }
+.mobile-theme-btn.drawer-menu-item:hover { background: rgba(255, 0, 55, 0.07); border: 0; color: #c05a70; }
 .mobile-theme-btn:hover,
 .mobile-theme-btn:active {
   background: var(--surface);
@@ -781,6 +789,7 @@ body.dark .blogPts > *:hover {
   .container { padding: 1rem 1rem; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+body.sidebar-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mobile-sidebar, .sidebar-overlay { transition-duration: 0.01ms; }
@@ -806,7 +815,7 @@ body.dark .blogPts > *:hover {
       <button class="theme-toggle" id="themeToggleDesktop" aria-label="Toggle dark mode">
         <i class="fas fa-moon"></i>
       </button>
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileSidebar" aria-expanded="false">
         <i class="fas fa-bars"></i>
       </button>
     </div>
@@ -817,20 +826,16 @@ body.dark .blogPts > *:hover {
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <!-- Mobile Sidebar Menu (Reference Style) -->
-<div class="mobile-sidebar" id="mobileSidebar">
+<div class="mobile-sidebar" id="mobileSidebar" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true" inert>
   <div class="mobile-sidebar-header">
     <img class="brand-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48">
-    <button class="mobile-sidebar-close" id="mobileSidebarClose"><i class="fas fa-times"></i></button>
+    <button class="mobile-sidebar-close" id="mobileSidebarClose" aria-label="Close menu"><i class="fas fa-times"></i></button>
   </div>
 
   <div class="mobile-sidebar-body">
-    <!-- Dark mode toggle at TOP -->
-    <button class="mobile-theme-btn" id="themeToggleMobile">
-      <i class="fas fa-moon"></i> Dark Mode
-    </button>
-
-    <div class="drawer-divider"></div>
-
+    <a href="#matches" class="drawer-menu-item mobile-nav-item">
+      <i class="fas fa-home"></i> Home
+    </a>
     <a href="#football-section" class="drawer-menu-item mobile-nav-item">
       <i class="fa-regular fa-circle-dot"></i> Football
     </a>
@@ -843,6 +848,7 @@ body.dark .blogPts > *:hover {
     <a href="#articles-link" class="drawer-menu-item mobile-nav-item">
       <i class="fa-regular fa-file-lines"></i> Articles
     </a>
+    <button class="mobile-theme-btn drawer-menu-item" id="themeToggleMobile"><i class="fas fa-moon"></i> Dark Mode</button>
   </div>
 
   <div class="mobile-sidebar-footer">
@@ -1097,21 +1103,88 @@ const mobileSidebarClose = document.getElementById('mobileSidebarClose');
 
 function openSidebar() {
   mobileSidebar.classList.add('active');
+  mobileSidebar.inert = false;
   sidebarOverlay.classList.add('active');
+  document.body.classList.add('sidebar-open');
+  mobileSidebar.setAttribute('aria-hidden', 'false');
+  mobileMenuBtn.setAttribute('aria-expanded', 'true');
+  mobileSidebarClose.focus();
 }
 
 function closeSidebar() {
   mobileSidebar.classList.remove('active');
+  mobileSidebar.inert = true;
   sidebarOverlay.classList.remove('active');
+  document.body.classList.remove('sidebar-open');
+  mobileSidebar.setAttribute('aria-hidden', 'true');
+  mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  mobileMenuBtn.focus();
 }
 
-mobileMenuBtn.addEventListener('click', openSidebar);
 mobileSidebarClose.addEventListener('click', closeSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && mobileSidebar.classList.contains('active')) closeSidebar(); });
+mobileMenuBtn.addEventListener('click', () => { if (mobileSidebar.classList.contains('active')) closeSidebar(); else openSidebar(); });
 
 document.querySelectorAll('.mobile-nav-item').forEach(link => {
   link.addEventListener('click', closeSidebar);
 });
+
+/* Smooth desktop wheel scrolling; native touch scrolling remains untouched. */
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let targetY = window.scrollY;
+  let frameId = 0;
+  let lastFrameTime = 0;
+  let savedScrollBehavior = '';
+  const root = document.documentElement;
+
+  function scrollableAncestorCanScroll(target, deltaY) {
+    let node = target instanceof Element ? target : target.parentElement;
+    while (node && node !== document.body) {
+      const style = getComputedStyle(node);
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+        const canScrollUp = node.scrollTop > 0;
+        const canScrollDown = node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+        if (deltaY < 0 ? canScrollUp : canScrollDown) return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function animateWheelScroll(time) {
+    const elapsed = lastFrameTime ? Math.min(48, time - lastFrameTime) : 16;
+    lastFrameTime = time;
+    const remaining = targetY - window.scrollY;
+    const nextY = window.scrollY + remaining * (1 - Math.exp(-elapsed / 115));
+    window.scrollTo(0, nextY);
+    if (Math.abs(targetY - nextY) > 0.75) {
+      frameId = requestAnimationFrame(animateWheelScroll);
+      return;
+    }
+    window.scrollTo(0, targetY);
+    root.style.scrollBehavior = savedScrollBehavior;
+    frameId = 0;
+    lastFrameTime = 0;
+  }
+
+  window.addEventListener('wheel', event => {
+    if (event.ctrlKey || !event.deltaY || document.body.classList.contains('sidebar-open') || scrollableAncestorCanScroll(event.target, event.deltaY)) return;
+    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    const delta = event.deltaY * scale;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (!maxY) return;
+    event.preventDefault();
+    if (!frameId) {
+      targetY = window.scrollY;
+      savedScrollBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      frameId = requestAnimationFrame(animateWheelScroll);
+    }
+    targetY = Math.max(0, Math.min(maxY, targetY + delta));
+  }, { passive: false });
+})();
 
 /* ---------- NATIVE SMOOTH SCROLL ---------- */
 document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(link => {
@@ -1595,6 +1668,9 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
+
+
 
 
 
