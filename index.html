@@ -84,7 +84,7 @@ body {
 }
 
 /* Logo */
-.brand-logo { display: block; width: auto; max-height: 48px; object-fit: contain; }
+.brand-logo { display: block; width: 172px; max-height: 48px; object-fit: contain; }
 .mobile-sidebar-header .brand-logo { width: 144px; max-height: 40px; position: absolute; left: 50%; transform: translateX(-50%); }
 .navbar-left { 
   display: flex; 
@@ -204,6 +204,7 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   top: 0;
   right: 0;
   width: 60%;
+  max-width: 85vw;
   height: 100vh;
   height: 100dvh;
   background: var(--surface);
@@ -801,7 +802,7 @@ body.sidebar-open { overflow: hidden; }
 <div class="navbar-wrapper">
   <nav class="navbar">
     <a href="#" class="navbar-left">
-      <img class="brand-logo" src="/logo-y.png" alt="YashinTV" width="172" height="48">
+      <img class="brand-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48">
     </a>
     
     <div class="navbar-right">
@@ -827,7 +828,7 @@ body.sidebar-open { overflow: hidden; }
 <!-- Mobile Sidebar Menu (Reference Style) -->
 <div class="mobile-sidebar" id="mobileSidebar" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true" inert>
   <div class="mobile-sidebar-header">
-    <img class="brand-logo" src="/logo-y.png" alt="YashinTV" width="172" height="48">
+    <img class="brand-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48">
     <button class="mobile-sidebar-close" id="mobileSidebarClose" aria-label="Close menu"><i class="fas fa-times"></i></button>
   </div>
 
@@ -1128,62 +1129,6 @@ mobileMenuBtn.addEventListener('click', () => { if (mobileSidebar.classList.cont
 document.querySelectorAll('.mobile-nav-item').forEach(link => {
   link.addEventListener('click', closeSidebar);
 });
-
-/* Smooth desktop wheel scrolling; native touch scrolling remains untouched. */
-(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let targetY = window.scrollY;
-  let frameId = 0;
-  let lastFrameTime = 0;
-  let savedScrollBehavior = '';
-  const root = document.documentElement;
-
-  function scrollableAncestorCanScroll(target, deltaY) {
-    let node = target instanceof Element ? target : target.parentElement;
-    while (node && node !== document.body) {
-      const style = getComputedStyle(node);
-      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
-        const canScrollUp = node.scrollTop > 0;
-        const canScrollDown = node.scrollTop + node.clientHeight < node.scrollHeight - 1;
-        if (deltaY < 0 ? canScrollUp : canScrollDown) return true;
-      }
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function animateWheelScroll(time) {
-    const elapsed = lastFrameTime ? Math.min(48, time - lastFrameTime) : 16;
-    lastFrameTime = time;
-    const remaining = targetY - window.scrollY;
-    const nextY = window.scrollY + remaining * (1 - Math.exp(-elapsed / 115));
-    window.scrollTo(0, nextY);
-    if (Math.abs(targetY - nextY) > 0.75) {
-      frameId = requestAnimationFrame(animateWheelScroll);
-      return;
-    }
-    window.scrollTo(0, targetY);
-    root.style.scrollBehavior = savedScrollBehavior;
-    frameId = 0;
-    lastFrameTime = 0;
-  }
-
-  window.addEventListener('wheel', event => {
-    if (event.ctrlKey || !event.deltaY || document.body.classList.contains('sidebar-open') || scrollableAncestorCanScroll(event.target, event.deltaY)) return;
-    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-    const delta = event.deltaY * scale;
-    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    if (!maxY) return;
-    event.preventDefault();
-    if (!frameId) {
-      targetY = window.scrollY;
-      savedScrollBehavior = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto';
-      frameId = requestAnimationFrame(animateWheelScroll);
-    }
-    targetY = Math.max(0, Math.min(maxY, targetY + delta));
-  }, { passive: false });
-})();
 
 /* ---------- NATIVE SMOOTH SCROLL ---------- */
 document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(link => {
@@ -1667,6 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
