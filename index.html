@@ -1420,7 +1420,7 @@ function renderFullSortedGrid(sport, sortedMatchesArray) {
             e.preventDefault();
             const matchId = getUniqueMatchId(match);
             if (!matchId) return;
-           
+            window.location.assign(`/match-details?id=${encodeURIComponent(matchId)}`);
         });
 
         const effectiveStatus = computeEffectiveStatus(match);
@@ -1620,6 +1620,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
