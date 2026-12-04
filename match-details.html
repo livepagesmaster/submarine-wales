@@ -85,64 +85,6 @@
     @media (max-width: 640px) { .team-img { width: 55px; height: 55px; } .team-name { font-size: 0.95rem; } .vs-sign { width: 45px; height: 45px; font-size: 1.3rem; } .teams-container { gap: 15px; } .team { min-width: 100px; } .countdown-timer { font-size: 1.2rem; padding: 8px 15px; } .some-info h2 { font-size: 1.55rem; } .some-info p { font-size: 0.94rem; } .individual-link-box { font-size: 0.94rem; } }
     .scroll-text { text-align: center; font-size: 1.4rem; font-weight: 600; color: var(--primary-color); margin: 5px 0 5px 0; letter-spacing: 1px; }
 
-    /* YoSinTV-inspired page shell and match panels */
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: #222; }
-    *::-webkit-scrollbar { display: initial; width: 8px; }
-    *::-webkit-scrollbar-track { background: #f5f5f5; }
-    *::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
-    *::-webkit-scrollbar-thumb:hover { background: #ff0037; }
-    .site-header { background: #fff; border-bottom: 1px solid #e0e0e0; }
-    .site-header-inner { max-width: 900px; height: 72px; padding: 0 16px; }
-    .site-logo { width: 172px; max-height: 48px; }
-    main { background: #fff !important; }
-    main > .container { max-width: 900px; padding: 24px 16px 60px; gap: 16px; }
-    .match-info-card, .info-card, .some-info, .loading-placeholder, .info-box {
-      background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 2px 8px #0000000f;
-    }
-    .match-info-card { padding: 24px 20px; }
-    .some-info { max-width: 900px; padding: 24px 20px; margin: 0 auto; }
-    .some-info h2 { color: #222; font-family: 'Inter', sans-serif; font-size: 1.35rem; font-weight: 700; }
-    .some-info p, .info-card p, .info-card ul li { color: #666; font-family: 'Inter', sans-serif; text-align: left; }
-    .info-card { padding: 24px 20px; }
-    .match-tournament, .vs-sign { background: #ff0037; }
-    .team-img { box-shadow: none; border: 1px solid #eee; }
-    .team-name { font-family: 'Inter', sans-serif; }
-    .match-time, .countdown-timer { border: 1px solid #eee; background: #fafafa; color: #555; }
-    .scroll-text { color: #666; font-family: 'Inter', sans-serif; font-size: .95rem; letter-spacing: 0; }
-    .individual-link-box { background: #ff0037; border-radius: 8px; box-shadow: none; font-family: 'Inter', sans-serif; }
-    .support-btn { background: #ff0037; box-shadow: none; }
-    .info-box-section { padding: 0 16px 24px; background: #fff; }
-    .info-box-section > .container { max-width: 900px; padding: 0; }
-    .info-box { min-height: 150px; padding: 24px 20px; border-radius: 12px; box-shadow: 0 2px 8px #0000000f; }
-    .info-box-title { color: #222; font-family: 'Inter', sans-serif; font-size: 1.35rem; margin-bottom: 8px; }
-    .info-box-text { color: #666; font-family: 'Inter', sans-serif; margin-bottom: 16px; }
-    .info-box-button { background: #ff0037; border-radius: 6px; box-shadow: none; font-family: 'Inter', sans-serif; }
-    .supercounters-slot { max-width: 900px; min-height: 36px; margin: 0 auto; color: #666; }
-    .match-scheduled-time { margin-top: 10px; }
-    .match-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; color: #666; font-size: .92rem; }
-    .match-share a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid #e5e5e5; border-radius: 50%; color: #555; transition: color .2s, border-color .2s, background .2s; }
-    .match-share a:hover { color: #ff0037; border-color: #ff0037; background: #fff5f7; }
-    .match-share-copy { display: inline-flex; align-items: center; gap: 6px; width: auto !important; padding: 0 12px; border-radius: 20px !important; font: inherit; cursor: pointer; background: #fff; }
-    .match-share-copy.is-copied { color: #16834b; border-color: #16834b; }
-    .match-intro { max-width: 900px; margin: 0 auto; }
-    .match-intro h2 { color: #222; font-family: 'Inter', sans-serif; font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; text-align: left; }
-    .match-intro p { color: #666; font-family: 'Inter', sans-serif; line-height: 1.6; }
-    .more-matches { max-width: 900px; margin: 0 auto; }
-    .more-matches h2 { margin-bottom: 12px; color: #222; font-family: 'Inter', sans-serif; font-size: 1.25rem; }
-    .more-matches-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .more-match-link { display: block; padding: 14px 16px; border: 1px solid #e5e5e5; border-radius: 8px; color: #333; text-decoration: none; transition: background .18s, border-color .18s; }
-    .more-match-link:hover { background: #fafafa; border-color: #ff0037; color: #ff0037; }
-    .more-match-competition { display: block; margin-bottom: 5px; color: #888; font-size: .74rem; font-weight: 700; text-transform: uppercase; }
-    .more-match-teams { display: block; font-weight: 600; }
-    .more-match-time { display: block; margin-top: 4px; color: #888; font-size: .8rem; }
-    @media (max-width: 768px) {
-      main > .container { padding: 20px 12px 48px; }
-      .container .info-card { padding: 20px 14px; }
-      .some-info { padding: 20px 16px; }
-      .site-header-inner { padding: 0 12px; }
-      .more-matches-grid { grid-template-columns: 1fr; }
-    }
   </style>
 <script data-cfasync="false" src="https://capitalhospitals.org/1/8f38affec0c292d20b79893c24eb647a"></script>
 </head>
@@ -150,14 +92,15 @@
 <header class="site-header"><div class="site-header-inner"><a href="/" aria-label="YashinTV home"><img class="site-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48"></a></div></header>
 <main style="padding-bottom:50px; background-color:var(--bg-primary);">
   <div class="container">
+<div class="scroll-text"> Scroll down for match links 👇 </div>
     <div id="dynamicMatchCard" class="match-info-card" style="display:none;"></div>
     <div id="matchLoader" class="loading-placeholder" style="display:none;">
       <div class="loading-spinner"></div>
       <p style="margin-top:10px;">Loading match info...</p>
     </div>
-    <div class="some-info match-intro">
-      <h2 id="dynamicHeading">Match Information</h2>
-      <p id="matchIntroCopy">Match details and available links are shown below.</p>
+    <div class="some-info">
+      <h2 id="dynamicHeading">Live matches links <i class="fas fa-arrow-down"></i></h2>
+      <p>Watching live matches online has become easier than ever, allowing sports fans to enjoy their favorite games from anywhere with an internet connection. Whether you're following football, cricket, basketball, tennis, or other major sporting events, ing provides instant access to the action as it happens. Stay updated with real-time scores, match statistics, team lineups, and key moments throughout the game. For your convenience,ing links are provided below the match information section. Simply scroll down to access the available live streams and enjoy the match without missing a moment of the excitement.</p>
     </div>
     <section id="match-link-box" class="info-card">
       <div>
@@ -176,10 +119,6 @@
       <div>
         <ul id="linksList"></ul>
       </div>
-    </section>
-    <section id="moreMatchesSection" class="info-card more-matches" style="display:none;">
-      <h2>More Matches</h2>
-      <div id="moreMatchesList" class="more-matches-grid"></div>
     </section>
     <div class="container-ad-3"></div>
   </div>
@@ -325,14 +264,7 @@
     const team2Name = match.team2?.name || 'Team 2';
     document.title = `${team1Name} vs ${team2Name} | ${match.type || 'Match'} Details - YashinTV`;
     updateMatchSeo(match, status);
-    const matchDate = parseCustomDate(match.time);
-    const matchDateText = matchDate ? matchDate.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : (match.time || 'To be announced');
-    const shareUrl = encodeURIComponent(window.location.href.split('#')[0]);
-    const shareText = encodeURIComponent(`${team1Name} vs ${team2Name} | ${match.type || 'Match'} - YashinTV`);
-    const dynamicHeading = document.getElementById('dynamicHeading');
-    const introCopy = document.getElementById('matchIntroCopy');
-    if (dynamicHeading) dynamicHeading.textContent = `${team1Name} vs ${team2Name}`;
-    if (introCopy) introCopy.textContent = `Match details and available links for ${team1Name} vs ${team2Name}. Scroll down to see the links for this match.`;
+
 
     let statusText='', statusClass='';
     if(status==='live'){ statusText='<i class="fas fa-circle"></i> LIVE NOW'; statusClass='live'; }else if(status==='upcoming'){ statusText='<i class="fas fa-hourglass-half"></i> UPCOMING'; statusClass='upcoming'; }else{ statusText='<i class="fas fa-flag-checkered"></i> ENDED'; statusClass='ended'; }
@@ -353,15 +285,9 @@
           <span class="team-name">${escapeHtml(team2Name)}</span>
         </div>
       </div>
-      <div class="match-time match-scheduled-time"><i class="far fa-calendar-alt"></i> Match Time: ${escapeHtml(matchDateText)}</div>
     `;
     if(status==='upcoming'){ cardHtml+=`<div class="countdown-timer" id="countdownTimer"></div>`; }else if(status==='live'){ cardHtml+=`<div class="match-time"><i class="fas fa-circle" style="color:#dc2626; font-size:0.8rem;"></i> Live Action in Progress</div>`; }else{ cardHtml+=`<div class="match-time"><i class="fas fa-check-circle"></i> Match Concluded</div>`; }
-    cardHtml+=`<div class="match-share"><span>Share This Match:</span>
-      <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
-      <a href="https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}" target="_blank" rel="noopener noreferrer" aria-label="Share on X"><i class="fab fa-x-twitter"></i></a>
-      <a href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
-      <a href="https://t.me/share/url?url=${shareUrl}&text=${shareText}" target="_blank" rel="noopener noreferrer" aria-label="Share on Telegram"><i class="fab fa-telegram-plane"></i></a>
-    </div>`;
+
     
     card.innerHTML=cardHtml; card.style.display='block';
     if(status==='upcoming'){ startCountdown(match); }
@@ -377,26 +303,6 @@
       timer.innerHTML='<i class="fas fa-clock"></i> '+text;
     }
     update(); countdownInterval=setInterval(update,1000);
-  }
-
-  function renderMoreMatches(allMatches, idMap, currentMatch){
-    const section = document.getElementById('moreMatchesSection');
-    const list = document.getElementById('moreMatchesList');
-    if (!section || !list) return;
-    const others = allMatches.filter(match => match && match !== currentMatch && match.team1 && match.team2).slice(0, 4);
-    if (!others.length) return;
-    list.innerHTML = others.map(match => {
-      const matchId = idMap.get(match);
-      const url = `/match-details?id=${encodeURIComponent(matchId || '')}`;
-      const date = parseCustomDate(match.time);
-      const dateLabel = date ? date.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : (match.time || 'Time to be announced');
-      return `<a class="more-match-link" href="${escapeHtml(url)}">
-        <span class="more-match-competition">${escapeHtml(match.type || 'Match')}</span>
-        <span class="more-match-teams">${escapeHtml(match.team1.name || 'Team 1')} vs ${escapeHtml(match.team2.name || 'Team 2')}</span>
-        <span class="more-match-time">${escapeHtml(dateLabel)}</span>
-      </a>`;
-    }).join('');
-    section.style.display = 'block';
   }
 
   async function fetchJson(url){ try{ const response=await fetch(url,{cache:'no-store'}); if(!response.ok)return null; return await response.json(); }catch{ return null; } }
@@ -450,7 +356,6 @@
     if(!matchedMatch){ if(loader)loader.style.display='none'; card.style.display='none'; return; }
 
     renderMatchCard(matchedMatch);
-    renderMoreMatches(allMatches, idMap, matchedMatch);
     if(loader)loader.style.display='none';
 
     // --- BUILD LINKS ---
@@ -542,4 +447,5 @@
 </script>
 </body>
 </html>
+
 
