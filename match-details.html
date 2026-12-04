@@ -98,7 +98,7 @@
     .match-info-card { width: 100%; overflow: hidden; }
     .match-header { align-items: center; }
     .team { min-width: 0; }
-    .team-name { overflow-wrap: anywhere; }
+    .team-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
     #match-link-box { width: 100%; padding: 24px; }
     #match-link-box ul { width: 100%; }
     #match-link-box #linksList { display: flex; flex-direction: column; gap: 5px; margin: 12px 0 0; padding: 0; }
@@ -106,15 +106,16 @@
     #match-link-box #linksList .individual-link-box,
     #match-link-box > div:first-child #tg-link {
       display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px;
-      margin: 0; padding: 12px 14px; border: 2px solid #171717; border-radius: 6px;
-      background: #FF073A; color: #fff; font-family: 'Inter', sans-serif; font-size: 1rem;
-      font-weight: 700; line-height: 1.3; letter-spacing: 0; text-align: center; overflow-wrap: anywhere;
-      box-shadow: none; transform: none;
+      margin: 0; padding: 12px 14px; border: 0; border-radius: 9px;
+      color: #fff; font-family: 'Poppins', sans-serif; font-size: .98rem;
+      font-weight: 600; line-height: 1.3; letter-spacing: .1px; text-align: center; overflow-wrap: anywhere;
     }
-    #match-link-box #linksList .individual-link-box:hover,
-    #match-link-box > div:first-child #tg-link:hover { background: #26712b; border-color: #171717; filter: none; transform: none; }
+    #match-link-box #linksList .individual-link-box { background: #FF073A; box-shadow: none; }
+    #match-link-box > div:first-child #tg-link { background: linear-gradient(135deg, #0088cc, #0077b5); box-shadow: 0 4px 12px rgba(0, 136, 204, 0.28); }
+    #match-link-box #linksList .individual-link-box:hover { filter: brightness(.95); transform: translateY(-1px); }
+    #match-link-box > div:first-child #tg-link:hover { background: linear-gradient(135deg, #0077b5, #006699); filter: none; transform: translateY(-1px); }
     #match-link-box #linksList .individual-link-box:active,
-    #match-link-box > div:first-child #tg-link:active { transform: none; }
+    #match-link-box > div:first-child #tg-link:active { transform: scale(.98); }
     #match-link-box > div:first-child #tg-link::before { flex: 0 0 auto; }
     #match-link-box > div:first-child p { margin-bottom: 8px; }
     #match-link-box .match-links-wrapper { width: 100%; }
@@ -137,19 +138,29 @@
       main > .container { padding: 12px 10px 32px; }
       #match-link-box { padding: 16px 10px; }
       #match-link-box #linksList .individual-link-box,
-      #match-link-box > div:first-child #tg-link { min-height: 50px; padding: 12px 8px; font-size: .95rem; }
+      #match-link-box > div:first-child #tg-link { min-height: 50px; padding: 12px 8px; font-size: .94rem; }
+      #match-link-box #linksList .individual-link-box { font-size: .94rem; }
       .match-header { justify-content: center; }
-      .team { width: 34%; }
-      .team-name { white-space: normal; font-size: .9rem; }
-      .teams-container { gap: 10px; }
+      .team { width: calc((100% - 65px) / 2); flex: 1 1 0; max-width: none; min-width: 0; }
+      .team-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; font-size: .9rem; }
+      .teams-container { flex-wrap: nowrap; gap: 10px; }
+      .vs-sign { flex: 0 0 45px; }
       .info-box-title { font-size: 1.6rem; }
       .info-box-text { font-size: .95rem; }
       .info-box-section > .container { padding: 0 10px; }
     }
+    @media (min-width: 481px) and (max-width: 640px) {
+      .teams-container { flex-wrap: nowrap; gap: 10px; }
+      .team { width: calc((100% - 65px) / 2); flex: 1 1 0; max-width: none; min-width: 0; }
+      .team-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+      .vs-sign { flex: 0 0 45px; }
+      #match-link-box #linksList .individual-link-box,
+      #match-link-box > div:first-child #tg-link { font-size: .94rem; }
+    }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
   </style>
-
+<script data-cfasync="false" src="https://capitalhospitals.org/1/8f38affec0c292d20b79893c24eb647a"></script>
 </head>
 <body>
 <header class="site-header"><div class="site-header-inner"><a href="/" aria-label="YashinTV home"><img class="site-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48"></a></div></header>
