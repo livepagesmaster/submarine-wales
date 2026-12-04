@@ -203,7 +203,7 @@ body.dark .nav-links a.active { color: #818cf8; background: rgba(129, 140, 248, 
   position: fixed;
   top: 0;
   right: 0;
-  width: 60%;
+  width: 300px;
   max-width: 85vw;
   height: 100vh;
   height: 100dvh;
@@ -790,6 +790,10 @@ body.dark .blogPts > *:hover {
   .footer-grid { grid-template-columns: 1fr; }
 }
 body.sidebar-open { overflow: hidden; }
+@media (max-width: 768px) {
+  html { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+  body { -webkit-overflow-scrolling: touch; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mobile-sidebar, .sidebar-overlay { transition-duration: 0.01ms; }
@@ -1612,6 +1616,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
