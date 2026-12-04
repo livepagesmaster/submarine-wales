@@ -794,6 +794,10 @@ body.sidebar-open { overflow: hidden; }
   html { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
   body { -webkit-overflow-scrolling: touch; }
 }
+@media (max-width: 768px) {
+  .matches-section .match-card { transform: none; }
+  .matches-section .play-button { transform: translate(-50%, -50%); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mobile-sidebar, .sidebar-overlay { transition-duration: 0.01ms; }
@@ -1616,6 +1620,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
 
 
 
