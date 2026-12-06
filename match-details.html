@@ -159,10 +159,59 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+    body.dark {
+      --primary-color: #818cf8;
+      --secondary-color: #4338ca;
+      --accent-color: #fbbf24;
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --bg-primary: #0f1115;
+      --bg-secondary: #1a1d23;
+      --bg-card: #1a1d23;
+      --border-color: #2d3139;
+      --shadow: 0 4px 12px rgba(0, 0, 0, .3);
+      --shadow-lg: 0 8px 20px rgba(0, 0, 0, .35);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color .3s ease, color .3s ease;
+    }
+    body.dark .site-header { background: #1a1d23; border-color: #2d3139; }
+    body.dark .info-box-section { background: #0f1115; }
+    body.dark .info-card,
+    body.dark .some-info,
+    body.dark .match-info-card,
+    body.dark .loading-placeholder,
+    body.dark .info-box {
+      background: #1a1d23;
+      border-color: #2d3139;
+      color: #f3f4f6;
+    }
+    body.dark .team-img { background: #0f1115; border: 1px solid #2d3139; box-shadow: none; }
+    body.dark .match-time,
+    body.dark .countdown-timer { background: #0f1115; border: 1px solid #2d3139; color: #9ca3af; }
+    body.dark .info-box-title { color: #818cf8; }
+    body.dark .info-box-text,
+    body.dark .some-info p,
+    body.dark .info-card p,
+    body.dark .info-card ul li,
+    body.dark #match-link-box > div p { color: #9ca3af; }
+    body.dark *::-webkit-scrollbar-track { background: #0f1115; }
+    body.dark *::-webkit-scrollbar-thumb { background: #4b5563; }
+
   </style>
 
 </head>
 <body>
+<script>
+try {
+  if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+} catch (error) {}
+window.addEventListener('storage', event => {
+  if (event.key === 'theme' || event.key === null) {
+    document.body.classList.toggle('dark', event.newValue === 'dark');
+  }
+});
+</script>
 <header class="site-header"><div class="site-header-inner"><a href="/" aria-label="YashinTV home"><img class="site-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48"></a></div></header>
 <main style="padding-bottom:50px; background-color:var(--bg-primary);">
   <div class="container">
