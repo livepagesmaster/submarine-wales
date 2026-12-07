@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/layout.astro';
+---
+
+<Layout 
+  title="Contact Us | YashinTV"
+  description="Contact YashinTV about match information, broken links, or problems with a page. Find simple ways to share the page and issue with us."
+>
+  <div class="support-page-wrapper">
+    <article class="support-card">
+      <p class="support-label">YashinTV Support</p>
+      <h1>Contact Us</h1>
+      <p>If match details look wrong, a link does not open, or a page is not working, tell us about it.</p>
+      <p><strong>YOUR_GMAIL@gmail.com</strong></p>
+      
+      <h2>What to send</h2>
+      <ul>
+        <li>The name of the match or page.</li>
+        <li>The page link.</li>
+        <li>A short note about what happened.</li>
+      </ul>
+      
+      <div class="support-callout">
+        <p>If the problem is on another website that opened from a YashinTV link, include that link too. We may not be able to fix pages run by other sites.</p>
+      </div>
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .support-page-wrapper { width: 100%; max-width: 980px; margin: 0 auto; padding: 36px 24px 56px; }
+  .support-card { padding: clamp(24px, 4vw, 44px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+  .support-label { margin: 0 0 8px; color: var(--primary); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .support-card h1 { margin: 0 0 18px; color: var(--text); font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.2; }
+  .support-card h2 { margin: 28px 0 8px; color: var(--text); font-size: 1.2rem; }
+  .support-card p, .support-card li { color: var(--text-muted); font-size: 1rem; margin: 0 0 14px; }
+  .support-card ul { margin: 10px 0 20px; padding-left: 1.25rem; }
+  .support-card li { margin: 7px 0; }
+  .support-card a { color: var(--primary); font-weight: 600; text-underline-offset: 3px; }
+  .support-callout { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
+</style>

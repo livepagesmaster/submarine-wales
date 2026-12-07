@@ -1,0 +1,95 @@
+---
+import Layout from '../../layouts/layout.astro';
+---
+
+<Layout 
+  title="Latest Sports Blogs & Articles | YashinTV"
+  description="Explore in-depth sports articles, player journeys, and match analyses. Read the latest blogs on football and cricket at YashinTV."
+>
+  <div class="container">
+    <div class="main-content" style="grid-column: 1 / -1; max-width: 980px; margin: 0 auto; width: 100%;">
+      
+      <section class="blogs-wrapper" style="margin-top: 2rem;">
+        <div class="blogs-header">
+          <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--text);">Latest Blogs</h2>
+        </div>
+
+        <div class="blogPts">
+          <!-- Blog Card 1 -->
+          <div class="ntry" role="link" tabindex="0" data-href="/blogs/mohamed-salah-journey/">
+            <div class="pCntn">
+              <h3 class="pTtl"><a href="/blogs/mohamed-salah-journey/">Mohamed Salah: The Journey of Egypt's Football Superstar</a></h3>
+              <p class="pSnpt">Mohamed Salah has become one of the biggest names in modern football. Known for his speed, finishing, and incredible consistency at the highest level.</p>
+              <div class="pInf"></div>
+            </div>
+          </div>
+
+          <!-- Blog Card 2 -->
+          <div class="ntry" role="link" tabindex="0" data-href="/blogs/kylian-mbappe-journey/">
+            <div class="pCntn">
+              <h3 class="pTtl"><a href="/blogs/kylian-mbappe-journey/">Kylian Mbappé: From French Wonderkid to Football Superstar</a></h3>
+              <p class="pSnpt">Kylian Mbappé has become one of the biggest names in modern football. Known for his incredible pace and lethal finishing in front of goal.</p>
+              <div class="pInf"></div>
+            </div>
+          </div>
+
+          <!-- Blog Card 3 -->
+          <div class="ntry" role="link" tabindex="0" data-href="/blogs/sergio-ramos-story/">
+            <div class="pCntn">
+              <h3 class="pTtl"><a href="/blogs/sergio-ramos-story/">Sergio Ramos: The Story of a Football Warrior</a></h3>
+              <p class="pSnpt">Sergio Ramos is one of the most recognizable defenders in modern football. Known for his leadership, aggression, and knack for scoring crucial goals.</p>
+              <div class="pInf"></div>
+            </div>
+          </div>
+
+          <!-- Blog Card 4 -->
+          <div class="ntry" role="link" tabindex="0" data-href="/blogs/erling-haaland-goal-machine/">
+            <div class="pCntn">
+              <h3 class="pTtl"><a href="/blogs/erling-haaland-goal-machine/">Erling Haaland: The Goal Machine Redefining Modern Striking</a></h3>
+              <p class="pSnpt">The Norwegian forward has shattered records since arriving in the Premier League, combining physical dominance with ruthless efficiency.</p>
+              <div class="pInf"></div>
+            </div>
+          </div>
+
+          <!-- Blog Card 5 -->
+          <div class="ntry" role="link" tabindex="0" data-href="/blogs/cristiano-ronaldo-greatness/">
+            <div class="pCntn">
+              <h3 class="pTtl"><a href="/blogs/cristiano-ronaldo-greatness/">Cristiano Ronaldo: The Relentless Pursuit of Greatness</a></h3>
+              <p class="pSnpt">From his humble beginnings in Madeira to becoming one of the greatest footballers of all time, Ronaldo's work ethic is unmatched.</p>
+              <div class="pInf"></div>
+            </div>
+          </div>
+
+          <!-- Blog Card 6 -->
+          <div class="ntry" role="link" tabindex="0" data-href="/blogs/lionel-messi-career/">
+            <div class="pCntn">
+              <h3 class="pTtl"><a href="/blogs/lionel-messi-career/">Lionel Messi: The Magic of the Little Magician</a></h3>
+              <p class="pSnpt">A look back at the career of the Argentine genius who has dazzled the world with his impossible dribbles and vision.</p>
+              <div class="pInf"></div>
+            </div>
+          </div>
+          
+          <!-- Add more blog cards here -->
+        </div>
+      </section>
+
+    </div>
+  </div>
+</Layout>
+
+<script>
+  // Make the whole blog card clickable
+  document.querySelectorAll('.blogPts .ntry[data-href]').forEach(card => {
+    const navigate = () => { window.location.href = card.dataset.href; };
+    card.addEventListener('click', event => {
+      // Don't navigate if user clicked directly on the <a> tag
+      if (!event.target.closest('a')) navigate();
+    });
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        navigate();
+      }
+    });
+  });
+</script>

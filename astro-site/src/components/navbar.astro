@@ -1,0 +1,138 @@
+---
+---
+<div class="navbar-wrapper">
+  <nav class="navbar">
+    <a href="#" class="navbar-left">
+      <img class="brand-logo" src="/logo-y.png" alt="YashinTV" width="auto" height="48">
+    </a>
+    
+    <div class="navbar-right">
+      <div class="nav-links">
+        <a href="#football-section" class="nav-item"><i class="fa-regular fa-circle-dot"></i> Football</a>
+        <a href="#cricket-section" class="nav-item"><i class="fa-regular fa-circle-dot"></i> Cricket</a>
+        <a href="#others-section" class="nav-item"><i class="fa-solid fa-gear"></i> Tools</a>
+        <a href="#articles-link" class="nav-item"><i class="fa-regular fa-file-lines"></i> Articles</a>
+      </div>
+      <button class="theme-toggle" id="themeToggleDesktop" aria-label="Toggle dark mode">
+        <i class="fas fa-moon"></i>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-controls="mobileSidebar" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="mobile-sidebar" id="mobileSidebar" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true" inert>
+  <div class="mobile-sidebar-header">
+    <img class="brand-logo" src="/assets/yashintv-logo.png" alt="YashinTV" width="172" height="48">
+    <button class="mobile-sidebar-close" id="mobileSidebarClose" aria-label="Close menu"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="mobile-sidebar-body">
+    <a href="#matches" class="drawer-menu-item mobile-nav-item">
+      <i class="fas fa-home"></i> Home
+    </a>
+    <a href="#football-section" class="drawer-menu-item mobile-nav-item">
+      <i class="fa-regular fa-circle-dot"></i> Football
+    </a>
+    <a href="#cricket-section" class="drawer-menu-item mobile-nav-item">
+      <i class="fa-regular fa-circle-dot"></i> Cricket
+    </a>
+    <a href="#others-section" class="drawer-menu-item mobile-nav-item">
+      <i class="fa-solid fa-gear"></i> Tools
+    </a>
+    <a href="#articles-link" class="drawer-menu-item mobile-nav-item">
+      <i class="fa-regular fa-file-lines"></i> Articles
+    </a>
+    <button class="mobile-theme-btn drawer-menu-item" id="themeToggleMobile"><i class="fas fa-moon"></i> Dark Mode</button>
+  </div>
+
+  <div class="mobile-sidebar-footer">
+    <a href="https://t.me/yaminetv_tg" target="_blank" rel="noopener" class="mobile-cta-btn">
+      <i class="fab fa-telegram"></i> Join Telegram
+    </a>
+  </div>
+</div>
+
+<script>
+  const themeToggleDesktop = document.getElementById('themeToggleDesktop');
+  const themeToggleMobile = document.getElementById('themeToggleMobile');
+  const themeIconDesktop = themeToggleDesktop.querySelector('i');
+  const themeIconMobile = themeToggleMobile.querySelector('i');
+
+  function applyTheme(isDark: boolean) {
+    if (isDark) {
+      document.body.classList.add('dark');
+      themeIconDesktop.classList.replace('fa-moon', 'fa-sun');
+      if (themeIconMobile) themeIconMobile.classList.replace('fa-moon', 'fa-sun');
+      themeToggleMobile.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+    } else {
+      document.body.classList.remove('dark');
+      themeIconDesktop.classList.replace('fa-sun', 'fa-moon');
+      if (themeIconMobile) themeIconMobile.classList.replace('fa-sun', 'fa-moon');
+      themeToggleMobile.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+    }
+  }
+
+  const currentTheme = localStorage.getItem('theme') || 'light';
+  if (currentTheme === 'dark') applyTheme(true);
+
+  function toggleTheme() {
+    const isDark = !document.body.classList.contains('dark');
+    applyTheme(isDark);
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  }
+
+  themeToggleDesktop.addEventListener('click', toggleTheme);
+  themeToggleMobile.addEventListener('click', toggleTheme);
+
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileSidebar = document.getElementById('mobileSidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const mobileSidebarClose = document.getElementById('mobileSidebarClose');
+
+  function openSidebar() {
+    mobileSidebar.classList.add('active');
+    mobileSidebar.inert = false;
+    sidebarOverlay.classList.add('active');
+    document.body.classList.add('sidebar-open');
+    mobileSidebar.setAttribute('aria-hidden', 'false');
+    mobileMenuBtn.setAttribute('aria-expanded', 'true');
+    mobileSidebarClose.focus();
+  }
+
+  function closeSidebar() {
+    mobileSidebar.classList.remove('active');
+    mobileSidebar.inert = true;
+    sidebarOverlay.classList.remove('active');
+    document.body.classList.remove('sidebar-open');
+    mobileSidebar.setAttribute('aria-hidden', 'true');
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    mobileMenuBtn.focus();
+  }
+
+  mobileSidebarClose.addEventListener('click', closeSidebar);
+  sidebarOverlay.addEventListener('click', closeSidebar);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && mobileSidebar.classList.contains('active')) closeSidebar(); });
+  mobileMenuBtn.addEventListener('click', () => { if (mobileSidebar.classList.contains('active')) closeSidebar(); else openSidebar(); });
+
+  document.querySelectorAll('.mobile-nav-item').forEach(link => {
+    link.addEventListener('click', closeSidebar);
+  });
+
+  document.querySelectorAll('.nav-item, .mobile-nav-item').forEach(link => {
+    link.addEventListener('click', function(event) {
+      const targetId = this.getAttribute('href');
+      if (!targetId || !targetId.startsWith('#') || targetId === '#articles-link') return;
+      const target = document.querySelector(targetId);
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+      if (this.classList.contains('nav-item')) this.classList.add('active');
+    });
+  });
+</script>

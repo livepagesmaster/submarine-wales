@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/navbar.astro';
+import Footer from '../components/footer.astro';
+
+// Default fallback SEO (used if a page forgets to pass props)
+const siteTitle = "YashinTV | Live Cricket & Football Scores, Match Updates and Sports News";
+const siteDesc = "Follow cricket and football match schedules, live scores, match updates and sports news on YashinTV. Browse manually curated sports articles.";
+
+const { 
+  title = siteTitle,
+  description = siteDesc,
+  image = "/og-image.jpg", // Put a 1200x630 image in your public folder
+  type = "website"
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL(image, Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Primary SEO -->
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonicalURL}>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="theme-color" content="#4338ca">
+  
+  <!-- Open Graph -->
+  <meta property="og:type" content={type}>
+  <meta property="og:site_name" content="YashinTV">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonicalURL}>
+  <meta property="og:image" content={ogImageURL}>
+  <meta property="og:locale" content="en_US">
+  
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={ogImageURL}>
+
+  <!-- Performance -->
+  <link rel="preconnect" href="https://live-pages-be0.pages.dev" crossorigin />
+  <link rel="preconnect" href="https://football-feed.pages.dev" crossorigin />
+  <link rel="dns-prefetch" href="https://live-pages-be0.pages.dev" />
+  <link rel="dns-prefetch" href="https://football-feed.pages.dev" />
+  
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+ <link href='https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700&family=Poppins:wght@500;600;700;800&family=Rubik:wght@700&display=swap' rel='stylesheet'/>
+  <link href='https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700&family=Rubik:wght@700&display=swap' rel='stylesheet'/>
+</head>
+<body>
+  <Navbar />
+  <slot />
+  <Footer />
+  
+  <script is:inline>
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark');
+    }
+  </script>
+</body>
+</html>

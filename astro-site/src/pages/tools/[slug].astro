@@ -1,0 +1,397 @@
+---
+import Layout from '../../layouts/layout.astro';
+
+export async function getStaticPaths() {
+  const tools = {
+    'run-rate-calculator': { title: 'Run Rate Calculator', desc: 'Calculate current run rate for cricket matches.', cat: 'Cricket' },
+    'overs-to-balls-calculator': { title: 'Overs ⇄ Balls Converter', desc: 'Convert overs to balls and vice versa.', cat: 'Cricket' },
+    'strike-rate-calculator': { title: 'Strike Rate Calculator', desc: 'Calculate batting strike rate in cricket.', cat: 'Cricket' },
+    'batting-average-calculator': { title: 'Batting Average Calculator', desc: 'Calculate batting average in cricket.', cat: 'Cricket' },
+    'bowling-economy-calculator': { title: 'Bowling Economy Calculator', desc: 'Calculate bowling economy rate.', cat: 'Cricket' },
+    'bowling-average-calculator': { title: 'Bowling Average Calculator', desc: 'Calculate bowling average.', cat: 'Cricket' },
+    'required-run-rate-calculator': { title: 'Required Run Rate Calculator', desc: 'Calculate the required run rate for a chase.', cat: 'Cricket' },
+    'projected-score-calculator': { title: 'Projected Score Calculator', desc: 'Estimate the final score of an innings.', cat: 'Cricket' },
+    'target-calculator': { title: 'Target Calculator', desc: 'Calculate the target for the 2nd innings.', cat: 'Cricket' },
+    'net-run-rate-calculator': { title: 'Net Run Rate Calculator', desc: 'Calculate tournament Net Run Rate (NRR).', cat: 'Cricket' },
+    'goal-difference-calculator': { title: 'Goal Difference Calculator', desc: 'Calculate goal difference for football leagues.', cat: 'Football' },
+    'football-points-calculator': { title: 'Football Points Calculator', desc: 'Calculate points (W×3 + D×1).', cat: 'Football' },
+    'win-percentage-calculator': { title: 'Win Percentage Calculator', desc: 'Calculate win percentage.', cat: 'Football' },
+    'points-per-game-calculator': { title: 'Points Per Game Calculator', desc: 'Calculate PPG average.', cat: 'Football' },
+    'goals-per-game-calculator': { title: 'Goals Per Game Calculator', desc: 'Calculate scoring average.', cat: 'Football' },
+    'form-tracker': { title: 'Form Tracker', desc: 'Track last 5 results.', cat: 'Football' },
+    'league-table-calculator': { title: 'League Row Calculator', desc: 'Calculate P / Pts / GD.', cat: 'Football' },
+    'clean-sheet-percentage': { title: 'Clean Sheet Percentage', desc: 'Calculate shutout rate.', cat: 'Football' },
+    'penalty-shootout-calculator': { title: 'Penalty Shootout Tracker', desc: 'Track penalty shootout results.', cat: 'Football' },
+    'xg-calculator': { title: 'Simple xG Calculator', desc: 'Calculate expected goals (xG).', cat: 'Football' }
+  };
+
+  return Object.keys(tools).map((slug) => ({
+    params: { slug: slug },
+    props: { tool: tools[slug] }
+  }));
+}
+
+const { slug } = Astro.params;
+const { tool } = Astro.props;
+
+const pageTitle = `${tool.title} | YashinTV`;
+const pageDesc = `${tool.desc} Free online ${tool.cat.toLowerCase()} calculator by YashinTV.`;
+---
+
+<Layout title={pageTitle} description={pageDesc}>
+  <div class="container">
+    <div class="main-content" style="grid-column: 1 / -1; max-width: 800px; margin: 0 auto; width: 100%;">
+      <article style="background: var(--surface); padding: 2.5rem; border-radius: 10px; border: 1px solid var(--border); margin-top: 2rem; box-shadow: var(--shadow);">
+        <a href="/tools" style="color: var(--primary); font-weight: 600; display: inline-block; margin-bottom: 1.5rem;">&larr; Back to Tools</a>
+        
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em;">
+            {tool.cat} Tool
+          </span>
+        </div>
+        
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem; color: var(--text); line-height: 1.3;">{tool.title}</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">{tool.desc}</p>
+
+        <div id="calc-container" style="padding: 2rem; background: var(--bg); border-radius: 10px; border: 1px dashed var(--border); text-align: center;">
+          <!-- Calculator will be injected here by JavaScript -->
+        </div>
+      </article>
+    </div>
+  </div>
+</Layout>
+
+<script define:vars={{ slug }}>
+  const container = document.getElementById('calc-container');
+
+  const html = {
+    'run-rate-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Scored</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Overs Played</label><input type="number" id="overs" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Run Rate</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'goal-difference-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Goals For (GF)</label><input type="number" id="gf" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Goals Against (GA)</label><input type="number" id="ga" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Goal Difference</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'overs-to-balls-calculator': `
+      <div style="text-align: left;">
+        <div style="margin-bottom: 1rem;"><label style="color: var(--text-muted); font-size: 0.9rem;">Overs (e.g. 10.3)</label><input type="number" id="overs" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Convert to Balls</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'strike-rate-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Scored</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Balls Faced</label><input type="number" id="balls" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Strike Rate</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'batting-average-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Total Runs</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Dismissals</label><input type="number" id="dismissals" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Batting Average</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'bowling-economy-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Conceded</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Overs Bowled</label><input type="number" id="overs" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Economy</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'bowling-average-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Conceded</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Wickets Taken</label><input type="number" id="wickets" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Bowling Average</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'required-run-rate-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Target</label><input type="number" id="target" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Scored</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Overs Left</label><input type="number" id="overs" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Required Run Rate</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'projected-score-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Current Runs</label><input type="number" id="runs" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Overs Played</label><input type="number" id="oversPlayed" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Total Overs</label><input type="number" id="totalOvers" value="20" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Projected Score</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'target-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">1st Innings Score</label><input type="number" id="score1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs to Win (e.g. 1)</label><input type="number" id="runsToWin" value="1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Target</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'net-run-rate-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Scored</label><input type="number" id="runsFor" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Overs Faced</label><input type="number" id="oversFor" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Runs Conceded</label><input type="number" id="runsAgainst" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Overs Bowled</label><input type="number" id="oversAgainst" step="0.1" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate NRR</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'football-points-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Wins</label><input type="number" id="wins" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Draws</label><input type="number" id="draws" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Losses</label><input type="number" id="losses" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Points</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'win-percentage-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Total Wins</label><input type="number" id="wins" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Total Matches</label><input type="number" id="matches" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Win %</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'points-per-game-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Total Points</label><input type="number" id="points" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Games Played</label><input type="number" id="games" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate PPG</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'goals-per-game-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Goals Scored</label><input type="number" id="goals" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Games Played</label><input type="number" id="games" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Goals Per Game</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'form-tracker': `
+      <div style="text-align: left;">
+        <div style="margin-bottom: 1rem;"><label style="color: var(--text-muted); font-size: 0.9rem;">Last 5 Results (W, D, L - e.g. WWDLW)</label><input type="text" id="form" maxlength="5" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-transform: uppercase;" /></div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Analyze Form</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'league-table-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Wins</label><input type="number" id="wins" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Draws</label><input type="number" id="draws" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Losses</label><input type="number" id="losses" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">GF</label><input type="number" id="gf" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">GA</label><input type="number" id="ga" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Generate Row</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'clean-sheet-percentage': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Clean Sheets</label><input type="number" id="cleanSheets" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Matches Played</label><input type="number" id="matches" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Calculate Clean Sheet %</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'penalty-shootout-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Team A Score</label><input type="number" id="teamA" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Team B Score</label><input type="number" id="teamB" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Check Result</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`,
+    'xg-calculator': `
+      <div style="text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Shots on Target</label><input type="number" id="shots" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+          <div><label style="color: var(--text-muted); font-size: 0.9rem;">Total Shots</label><input type="number" id="totalShots" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text);" /></div>
+        </div>
+        <button id="calcBtn" style="padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: white; font-weight: 600; cursor: pointer; width: 100%;">Estimate xG</button>
+        <h3 id="result" style="margin-top: 1.5rem; color: var(--primary); text-align: center;"></h3>
+      </div>`
+  };
+
+  if (container) {
+    container.innerHTML = html[slug] || '<p style="color:var(--text-muted);">Calculator not found.</p>';
+    
+    // Attach event listeners after HTML is injected
+    setTimeout(() => {
+      const btn = document.getElementById('calcBtn');
+      const result = document.getElementById('result');
+      if (!btn || !result) return;
+
+      btn.addEventListener('click', () => {
+        if (slug === 'run-rate-calculator') {
+          const runs = parseFloat(document.getElementById('runs').value);
+          const overs = parseFloat(document.getElementById('overs').value);
+          result.textContent = (!isNaN(runs) && !isNaN(overs) && overs > 0) ? `Current Run Rate: ${(runs / overs).toFixed(2)} runs per over` : "Please enter valid numbers.";
+        }
+        else if (slug === 'goal-difference-calculator') {
+          const gf = parseFloat(document.getElementById('gf').value);
+          const ga = parseFloat(document.getElementById('ga').value);
+          result.textContent = (!isNaN(gf) && !isNaN(ga)) ? `Goal Difference: ${gf - ga}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'overs-to-balls-calculator') {
+          const overs = parseFloat(document.getElementById('overs').value);
+          if (!isNaN(overs)) {
+            const fullOvers = Math.floor(overs);
+            const balls = Math.round((overs - fullOvers) * 10);
+            result.textContent = `Total Balls: ${(fullOvers * 6) + balls}`;
+          } else result.textContent = "Please enter valid overs.";
+        }
+        else if (slug === 'strike-rate-calculator') {
+          const runs = parseFloat(document.getElementById('runs').value);
+          const balls = parseFloat(document.getElementById('balls').value);
+          result.textContent = (!isNaN(runs) && !isNaN(balls) && balls > 0) ? `Strike Rate: ${((runs / balls) * 100).toFixed(2)}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'batting-average-calculator') {
+          const runs = parseFloat(document.getElementById('runs').value);
+          const dismissals = parseFloat(document.getElementById('dismissals').value);
+          result.textContent = (!isNaN(runs) && !isNaN(dismissals) && dismissals > 0) ? `Batting Average: ${(runs / dismissals).toFixed(2)}` : "Please enter valid numbers (dismissals > 0).";
+        }
+        else if (slug === 'bowling-economy-calculator') {
+          const runs = parseFloat(document.getElementById('runs').value);
+          const overs = parseFloat(document.getElementById('overs').value);
+          result.textContent = (!isNaN(runs) && !isNaN(overs) && overs > 0) ? `Economy: ${(runs / overs).toFixed(2)}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'bowling-average-calculator') {
+          const runs = parseFloat(document.getElementById('runs').value);
+          const wickets = parseFloat(document.getElementById('wickets').value);
+          result.textContent = (!isNaN(runs) && !isNaN(wickets) && wickets > 0) ? `Bowling Average: ${(runs / wickets).toFixed(2)}` : "Please enter valid numbers (wickets > 0).";
+        }
+        else if (slug === 'required-run-rate-calculator') {
+          const target = parseFloat(document.getElementById('target').value);
+          const runs = parseFloat(document.getElementById('runs').value);
+          const overs = parseFloat(document.getElementById('overs').value);
+          if (!isNaN(target) && !isNaN(runs) && !isNaN(overs) && overs > 0) {
+            const req = target - runs + 1;
+            result.textContent = `Required Run Rate: ${(req / overs).toFixed(2)}`;
+          } else result.textContent = "Please enter valid numbers.";
+        }
+        else if (slug === 'projected-score-calculator') {
+          const runs = parseFloat(document.getElementById('runs').value);
+          const oversPlayed = parseFloat(document.getElementById('oversPlayed').value);
+          const totalOvers = parseFloat(document.getElementById('totalOvers').value);
+          if (!isNaN(runs) && !isNaN(oversPlayed) && !isNaN(totalOvers) && oversPlayed > 0) {
+            const rr = runs / oversPlayed;
+            result.textContent = `Projected Score: ${Math.round(rr * totalOvers)}`;
+          } else result.textContent = "Please enter valid numbers.";
+        }
+        else if (slug === 'target-calculator') {
+          const score1 = parseFloat(document.getElementById('score1').value);
+          const runsToWin = parseFloat(document.getElementById('runsToWin').value);
+          result.textContent = (!isNaN(score1) && !isNaN(runsToWin)) ? `Target: ${score1 + runsToWin}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'net-run-rate-calculator') {
+          const runsFor = parseFloat(document.getElementById('runsFor').value);
+          const oversFor = parseFloat(document.getElementById('oversFor').value);
+          const runsAgainst = parseFloat(document.getElementById('runsAgainst').value);
+          const oversAgainst = parseFloat(document.getElementById('oversAgainst').value);
+          if (!isNaN(runsFor) && !isNaN(oversFor) && !isNaN(runsAgainst) && !isNaN(oversAgainst) && oversFor > 0 && oversAgainst > 0) {
+            const nrr = (runsFor / oversFor) - (runsAgainst / oversAgainst);
+            result.textContent = `Net Run Rate: ${nrr > 0 ? '+' : ''}${nrr.toFixed(3)}`;
+          } else result.textContent = "Please enter valid numbers.";
+        }
+        else if (slug === 'football-points-calculator') {
+          const wins = parseFloat(document.getElementById('wins').value);
+          const draws = parseFloat(document.getElementById('draws').value);
+          const losses = parseFloat(document.getElementById('losses').value);
+          result.textContent = (!isNaN(wins) && !isNaN(draws) && !isNaN(losses)) ? `Total Points: ${(wins * 3) + draws}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'win-percentage-calculator') {
+          const wins = parseFloat(document.getElementById('wins').value);
+          const matches = parseFloat(document.getElementById('matches').value);
+          result.textContent = (!isNaN(wins) && !isNaN(matches) && matches > 0) ? `Win Percentage: ${((wins / matches) * 100).toFixed(2)}%` : "Please enter valid numbers.";
+        }
+        else if (slug === 'points-per-game-calculator') {
+          const points = parseFloat(document.getElementById('points').value);
+          const games = parseFloat(document.getElementById('games').value);
+          result.textContent = (!isNaN(points) && !isNaN(games) && games > 0) ? `Points Per Game: ${(points / games).toFixed(2)}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'goals-per-game-calculator') {
+          const goals = parseFloat(document.getElementById('goals').value);
+          const games = parseFloat(document.getElementById('games').value);
+          result.textContent = (!isNaN(goals) && !isNaN(games) && games > 0) ? `Goals Per Game: ${(goals / games).toFixed(2)}` : "Please enter valid numbers.";
+        }
+        else if (slug === 'form-tracker') {
+          const form = document.getElementById('form').value.toUpperCase();
+          if (/^[WDL]{5}$/.test(form)) {
+            const pts = (form.split('W').length - 1) * 3 + (form.split('D').length - 1) * 1;
+            result.textContent = `Form: ${form.split('').join(' ')} | Points: ${pts}`;
+          } else result.textContent = "Please enter exactly 5 characters (W, D, or L).";
+        }
+        else if (slug === 'league-table-calculator') {
+          const wins = parseFloat(document.getElementById('wins').value);
+          const draws = parseFloat(document.getElementById('draws').value);
+          const losses = parseFloat(document.getElementById('losses').value);
+          const gf = parseFloat(document.getElementById('gf').value);
+          const ga = parseFloat(document.getElementById('ga').value);
+          if (!isNaN(wins) && !isNaN(draws) && !isNaN(losses) && !isNaN(gf) && !isNaN(ga)) {
+            const played = wins + draws + losses;
+            const pts = (wins * 3) + draws;
+            const gd = gf - ga;
+            result.textContent = `P: ${played} | Pts: ${pts} | GD: ${gd > 0 ? '+' : ''}${gd}`;
+          } else result.textContent = "Please enter valid numbers.";
+        }
+        else if (slug === 'clean-sheet-percentage') {
+          const cs = parseFloat(document.getElementById('cleanSheets').value);
+          const matches = parseFloat(document.getElementById('matches').value);
+          result.textContent = (!isNaN(cs) && !isNaN(matches) && matches > 0) ? `Clean Sheet %: ${((cs / matches) * 100).toFixed(2)}%` : "Please enter valid numbers.";
+        }
+        else if (slug === 'penalty-shootout-calculator') {
+          const a = parseFloat(document.getElementById('teamA').value);
+          const b = parseFloat(document.getElementById('teamB').value);
+          if (!isNaN(a) && !isNaN(b)) {
+            result.textContent = a > b ? "Team A Wins!" : a < b ? "Team B Wins!" : "Draw - Sudden Death!";
+          } else result.textContent = "Please enter valid scores.";
+        }
+        else if (slug === 'xg-calculator') {
+          const sot = parseFloat(document.getElementById('shots').value);
+          const total = parseFloat(document.getElementById('totalShots').value);
+          if (!isNaN(sot) && !isNaN(total) && total > 0) {
+            const xg = (sot / total) * 2.5; // Simple proxy formula
+            result.textContent = `Estimated xG: ${xg.toFixed(2)}`;
+          } else result.textContent = "Please enter valid numbers.";
+        }
+      });
+    }, 100);
+  }
+</script>

@@ -1,0 +1,380 @@
+---
+const SPORTS = {
+  football: { url: 'https://football-feed.pages.dev/matchfeed.json' },
+  cricket: { url: 'https://live-pages-be0.pages.dev/cricket-feed.json' },
+  others: { url: 'https://live-pages-be0.pages.dev/other-feed.json' }
+};
+
+let state = { football: [], cricket: [], others: [] };
+
+try {
+  const [footballRes, cricketRes, othersRes] = await Promise.all([
+    fetch(SPORTS.football.url),
+    fetch(SPORTS.cricket.url),
+    fetch(SPORTS.others.url)
+  ]);
+
+  const parse = async (res) => {
+    if (!res.ok) return [];
+    const data = await res.json();
+    return (data.matches && Array.isArray(data.matches)) ? data.matches : (Array.isArray(data) ? data : []);
+  };
+
+  state.football = await parse(footballRes);
+  state.cricket = await parse(cricketRes);
+  state.others = await parse(othersRes);
+} catch (e) {
+  console.error("Server fetch failed:", e);
+}
+
+// --- SERVER-SIDE HELPER FUNCTIONS (To generate HTML) ---
+function parseDateString(dateString) {
+  const parts = dateString.match(/(\d{2})\/(\d{2})\/(\d{2})\s(\d{2}):(\d{2}):(\d{2})/);
+  if (!parts) return null;
+  const year = parseInt(parts[1], 10) + 2000;
+  const month = parseInt(parts[2], 10) - 1;
+  const day = parseInt(parts[3], 10);
+  const hours = parseInt(parts[4], 10);
+  const minutes = parseInt(parts[5], 10);
+  const seconds = parseInt(parts[6], 10);
+  const OFFSET_MS = 345 * 60 * 1000;
+  return new Date(Date.UTC(year, month, day, hours, minutes, seconds) - OFFSET_MS);
+}
+
+function formatLocalTime(date) {
+  if (!date || isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+function getStatusPriority(match) {
+  const status = computeEffectiveStatus(match).toUpperCase();
+  if (status === 'LIVE') return 1;
+  if (status === 'UPCOMING') return 2;
+  if (status === 'ENDED') return 3;
+  return 2;
+}
+
+function sortMatchesByPriority(matchesArray) {
+  return [...matchesArray].sort((a, b) => {
+    const priorityA = getStatusPriority(a);
+    const priorityB = getStatusPriority(b);
+    if (priorityA !== priorityB) return priorityA - priorityB;
+    if (priorityA === 2 && a.time && b.time) {
+      const dateA = parseDateString(a.time);
+      const dateB = parseDateString(b.time);
+      if (dateA && dateB) return dateA.getTime() - dateB.getTime();
+    }
+    return 0;
+  });
+}
+
+function computeEffectiveStatus(match) {
+  const rawStatus = match.status || 'Upcoming';
+  if (rawStatus === 'Ended') return 'Ended';
+  const startDate = match.time ? parseDateString(match.time) : null;
+  const hasEndTime = match.endTime !== undefined && match.endTime !== null && match.endTime !== '';
+  const endHours = hasEndTime ? parseFloat(match.endTime) : NaN;
+  const now = new Date();
+
+  if (rawStatus === 'Upcoming') {
+    if (startDate && now.getTime() >= startDate.getTime()) {
+      if (!isNaN(endHours)) {
+        const endDate = new Date(startDate.getTime() + endHours * 60 * 60 * 1000);
+        if (now.getTime() >= endDate.getTime()) return 'Ended';
+      }
+      return 'LIVE';
+    }
+    return 'Upcoming';
+  }
+
+  if (rawStatus === 'LIVE') {
+    if (startDate && !isNaN(endHours)) {
+      const endDate = new Date(startDate.getTime() + endHours * 60 * 60 * 1000);
+      if (now.getTime() >= endDate.getTime()) return 'Ended';
+    }
+    return 'LIVE';
+  }
+  return rawStatus;
+}
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36).slice(0, 5);
+}
+
+function getMatchSignature(match) {
+  return [
+    (match.team1 && match.team1.name) || '',
+    (match.team2 && match.team2.name) || '',
+    match.time || '',
+    match.type || ''
+  ].join('|');
+}
+
+const _matchIdMap = new Map();
+function assignUniqueMatchIds() {
+  const used = new Set();
+  for (const sport of Object.keys(state)) {
+    for (const match of state[sport]) {
+      if (!match) continue;
+      let id;
+      if (match.id) {
+        id = String(match.id);
+        if (used.has(id)) {
+          const suffix = hashStr(getMatchSignature(match));
+          let candidate = `${id}-${suffix}`;
+          let n = 2;
+          while (used.has(candidate)) { candidate = `${id}-${suffix}-${n++}`; }
+          id = candidate;
+        }
+      } else {
+        const base = ((match.team1 && match.team1.name) || 'match')
+          .split(' ')[0]
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '') || 'match';
+        id = base;
+        if (used.has(id)) {
+          const suffix = hashStr(getMatchSignature(match));
+          let candidate = `${base}-${suffix}`;
+          let n = 2;
+          while (used.has(candidate)) { candidate = `${base}-${suffix}-${n++}`; }
+          id = candidate;
+        }
+      }
+      used.add(id);
+      _matchIdMap.set(match, id);
+    }
+  }
+}
+
+// Process all matches for rendering
+Object.keys(state).forEach(sport => {
+  state[sport] = sortMatchesByPriority(state[sport]);
+});
+assignUniqueMatchIds();
+---
+
+<section class="matches-section" id="matches">
+  <div class="container">
+    <a href="https://t.me/yaminetv_tg" target="_blank" rel="noopener" class="join-telegram-btn" id="join-telegram-btn">
+      <svg class="tg-icon" viewbox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="120" cy="120" r="120" fill="#ffffff" fill-opacity="0.16"/>
+        <path d="M180.5 72.3 159.8 172.9c-1.6 7-5.7 8.7-11.6 5.4l-32-23.6-15.5 14.9c-1.7 1.7-3.1 3.1-6.4 3.1l2.3-32.6 59.4-53.6c2.6-2.3-.6-3.6-4-1.3l-73.4 46.2-31.6-9.9c-6.9-2.1-7-6.9 1.4-10.2l123.7-47.7c5.7-2.1 10.7 1.4 8.9 9.7z" fill="#ffffff"/>
+      </svg>
+      <span>Join Telegram</span>
+    </a>
+
+    <div class="sport-tabs" id="sport-tabs">
+      <button class="sport-tab active" data-target="football-section" data-sport="football">
+        <i class="fas fa-futbol"></i><span>Football</span>
+      </button>
+      <button class="sport-tab" data-target="cricket-section" data-sport="cricket">
+        <i class="fas fa-baseball-ball"></i><span>Cricket</span>
+      </button>
+      <button class="sport-tab" data-target="others-section" data-sport="others">
+        <i class="fas fa-trophy"></i><span>Others</span>
+      </button>
+    </div>
+
+    {Object.keys(state).map(sport => (
+      <div class="sport-section" id={`${sport}-section`} data-sport={sport}>
+        <div class="heading-wrapper left-align">
+          <h3 class="section-subtitle" id={`${sport}-matches-section`}>
+            {sport === 'football' ? 'Football Matches' : sport === 'cricket' ? 'Cricket Matches' : 'Other Matches'}
+          </h3>
+        </div>
+        
+        {state[sport].length > 0 ? (
+          <div class="matches-grid" id={`${sport}-matches`}>
+            {state[sport].map(match => {
+              const effectiveStatus = computeEffectiveStatus(match);
+              const matchId = _matchIdMap.get(match) || (match.id ? String(match.id) : '');
+              const startDateForVs = match.time ? parseDateString(match.time) : null;
+              const localTimeLabel = (effectiveStatus === 'Upcoming' && match.time) ? formatLocalTime(startDateForVs) : '';
+              const hasEndTime = match.endTime !== undefined && match.endTime !== null && match.endTime !== '';
+              
+              return (
+                <div 
+                  class="match-card" 
+                  data-match-id={matchId}
+                  data-match-time={match.time}
+                  data-end-hours={hasEndTime ? match.endTime : undefined}
+                >
+                  <div class="team-info-wrapper">
+                    <div class="team-logo-container">
+                      <img loading="lazy" src={match.team1.img} class="team-logo-img" alt={match.team1.name} data-fallback={match.team1.img_fallback || ''} data-code={match.team1.code || ''} />
+                    </div>
+                    <div class="team-name">{match.team1.name}</div>
+                  </div>
+
+                  <div class="vs-status-cell">
+                    <div class={`vs-text ${localTimeLabel ? 'vs-time' : ''}`}>
+                      {localTimeLabel || 'VS'}
+                    </div>
+                    <div class={`status-text status-${effectiveStatus.toLowerCase()}`}>
+                      {effectiveStatus}
+                    </div>
+                  </div>
+
+                  <div class="team-info-wrapper">
+                    <div class="team-logo-container">
+                      <img loading="lazy" src={match.team2.img} class="team-logo-img" alt={match.team2.name} data-fallback={match.team2.img_fallback || ''} data-code={match.team2.code || ''} />
+                    </div>
+                    <div class="team-name">{match.team2.name}</div>
+                  </div>
+
+                  <div class="match-time-cell">
+                    <div class="match-type" style={effectiveStatus === 'LIVE' ? 'display: none;' : ''}>
+                      {sport === 'football' ? `🏆 ${match.type || 'Match'}` : match.type || 'Match'}
+                    </div>
+                    <div class="match-time" style={effectiveStatus === 'Ended' ? 'visibility: hidden;' : ''}>
+                      {effectiveStatus === 'Upcoming' ? 'Live in 0d 0h 0m 0s' : effectiveStatus === 'LIVE' ? match.type || 'LIVE' : ''}
+                    </div>
+                  </div>
+                  
+                  <button class="play-button"><i class="fas fa-play"></i></button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            <div class="matches-grid" id={`${sport}-matches`} style="display: none;"></div>
+            <div class="no-matches-message" id={`${sport}-no-matches`} style="display: flex;">
+              <h3>No {sport} matches available</h3>
+            </div>
+          </>
+        )}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // --- CLIENT-SIDE SCRIPT (Only for timers and navigation) ---
+  
+  function parseDateString(dateString) {
+    const parts = dateString.match(/(\d{2})\/(\d{2})\/(\d{2})\s(\d{2}):(\d{2}):(\d{2})/);
+    if (!parts) return null;
+    const year = parseInt(parts[1], 10) + 2000;
+    const month = parseInt(parts[2], 10) - 1;
+    const day = parseInt(parts[3], 10);
+    const hours = parseInt(parts[4], 10);
+    const minutes = parseInt(parts[5], 10);
+    const seconds = parseInt(parts[6], 10);
+    const OFFSET_MS = 345 * 60 * 1000;
+    return new Date(Date.UTC(year, month, day, hours, minutes, seconds) - OFFSET_MS);
+  }
+
+  function updateCountdown(timeElement) {
+    const matchCard = timeElement.closest('.match-card');
+    if (!matchCard) return;
+    const targetDateString = matchCard.dataset.matchTime;
+    const endHoursRaw = matchCard.dataset.endHours;
+    if (!targetDateString) return;
+    
+    const statusElement = matchCard.querySelector('.status-text');
+    const typeElement = matchCard.querySelector('.match-type');
+    const startDate = parseDateString(targetDateString);
+    const now = new Date();
+
+    if (statusElement && statusElement.textContent === "Ended") {
+      timeElement.textContent = '';
+      timeElement.classList.remove('live-format');
+      return;
+    }
+
+    if (!startDate) return;
+    const distance = startDate.getTime() - now.getTime();
+
+    if (distance < 0) {
+      if (statusElement && statusElement.textContent !== "LIVE" && statusElement.textContent !== "Ended") {
+        statusElement.textContent = "LIVE";
+        statusElement.classList.remove('status-upcoming', 'status-ended');
+        statusElement.classList.add('status-live');
+        timeElement.textContent = typeElement?.textContent || '';
+        if (typeElement) typeElement.style.display = 'none';
+        timeElement.classList.add('live-format');
+        const vsTextEl = matchCard.querySelector('.vs-text');
+        if (vsTextEl) { vsTextEl.textContent = 'VS'; vsTextEl.classList.remove('vs-time'); }
+      }
+      return;
+    }
+
+    const totalSeconds = Math.floor(distance / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    timeElement.textContent = `Live in ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    if (typeElement && typeElement.style.display === 'none') typeElement.style.display = '';
+    timeElement.classList.remove('live-format');
+  }
+
+  function setActiveTab(sport) {
+    document.querySelectorAll('.sport-tab').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.sport === sport);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Handle Card Clicks
+    document.querySelectorAll('.match-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.preventDefault();
+        const matchId = card.dataset.matchId;
+        if (!matchId) return;
+        window.location.assign(`/match-details?id=${encodeURIComponent(matchId)}`);
+      });
+    });
+
+    // Handle Image Errors
+    document.querySelectorAll('.team-logo-img').forEach(img => {
+      img.addEventListener('error', function() {
+        const fallback = this.dataset.fallback;
+        if (fallback && this.src !== fallback) {
+          this.src = fallback;
+        } else {
+          this.onerror = null;
+          const fallbackDiv = document.createElement('div');
+          fallbackDiv.className = 'team-logo-text';
+          fallbackDiv.textContent = this.dataset.code ? this.dataset.code.toUpperCase() : '??';
+          this.parentNode.replaceChild(fallbackDiv, this);
+        }
+      });
+    });
+
+    // Initialize Timers
+    document.querySelectorAll('.match-time-cell').forEach(cell => {
+      const timeElement = cell.querySelector('.match-time');
+      const matchCard = cell.closest('.match-card');
+      if (timeElement && matchCard) {
+        const status = matchCard.querySelector('.status-text')?.textContent;
+        if (status === 'Upcoming' || status === 'LIVE') {
+          updateCountdown(timeElement);
+        }
+      }
+    });
+
+    setInterval(() => {
+      document.querySelectorAll('.match-card').forEach(card => {
+        const timeElement = card.querySelector('.match-time');
+        const status = card.querySelector('.status-text')?.textContent;
+        if (timeElement && (status === 'Upcoming' || status === 'LIVE')) {
+          updateCountdown(timeElement);
+        }
+      });
+    }, 1000);
+
+    // Tabs logic
+    document.querySelectorAll('.sport-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const sport = tab.dataset.sport;
+        setActiveTab(sport);
+        const target = document.getElementById(tab.dataset.target);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  });
+</script>

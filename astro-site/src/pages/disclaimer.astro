@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/layout.astro';
+---
+
+<Layout 
+  title="Disclaimer | YashinTV Match Information"
+  description="Read about the limits of YashinTV match information and links to third-party websites."
+>
+  <div class="support-page-wrapper">
+    <article class="support-card">
+      <p class="support-label">YashinTV Support</p>
+      <h1>Disclaimer</h1>
+      <p>Match times, scores, team details, and lineups may change or may not be fully up to date. We try to keep pages useful, but we cannot promise every detail is correct at all times.</p>
+      <p>For final match information, check the official team or competition source.</p>
+      
+      <h2>Other websites</h2>
+      <p>Some links on YashinTV open other websites. We do not run those websites and cannot control their content, availability, or privacy practices.</p>
+      <p>YashinTV provides match information and links. It does not host live match video.</p>
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .support-page-wrapper { width: 100%; max-width: 980px; margin: 0 auto; padding: 36px 24px 56px; }
+  .support-card { padding: clamp(24px, 4vw, 44px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+  .support-label { margin: 0 0 8px; color: var(--primary); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .support-card h1 { margin: 0 0 18px; color: var(--text); font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.2; }
+  .support-card h2 { margin: 28px 0 8px; color: var(--text); font-size: 1.2rem; }
+  .support-card p, .support-card li { color: var(--text-muted); font-size: 1rem; margin: 0 0 14px; }
+  .support-card a { color: var(--primary); font-weight: 600; text-underline-offset: 3px; }
+</style>

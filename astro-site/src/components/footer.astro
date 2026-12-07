@@ -1,0 +1,39 @@
+---
+---
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Socials</h4>
+        <a href="#"><i class="fab fa-telegram"></i> Telegram</a>
+        <a href="#"><i class="fab fa-youtube"></i> YouTube</a>
+        <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+        <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+      </div>
+      <div class="footer-col">
+        <h4>Sports</h4>
+        <a href="#">Cricket</a>
+        <a href="#">Football</a>
+        <a href="#">EPL</a>
+        <a href="#">La Liga</a>
+        <a href="#">Others</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="/contact-us">Contact Us</a>
+        <a href="/about-us">About Us</a>
+        <a href="/dmca">DMCA</a>
+        <a href="/disclaimer">Disclaimer</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+      </div>
+    </div>
+    <div class="footer-bottom" id="footerText"></div>
+  </div>
+</footer>
+
+<script>
+  const footerText = document.getElementById('footerText');
+  if (footerText) {
+    footerText.innerHTML = `&copy; ${new Date().getFullYear()} Yashintv`;
+  }
+</script>

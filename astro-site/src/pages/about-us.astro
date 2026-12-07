@@ -1,0 +1,94 @@
+---
+import Layout from '../layouts/layout.astro';
+---
+
+<Layout 
+  title="About YashinTV | Sports Match Information"
+  description="Learn about YashinTV, a site for sports match details, schedules, updates, and links to other pages."
+>
+  <!-- Note: We use div, not main, to avoid nested main tags -->
+  <div class="support-page-wrapper">
+    <article class="support-card">
+      <p class="support-label">YashinTV Support</p>
+      <h1>About YashinTV</h1>
+      <p>YashinTV shares sports match information in one place. You can find cricket and football match details, schedules, status updates, and related links.</p>
+      
+      <h2>Our aim</h2>
+      <p>We want match information to be easy to find and simple to read. Match times, teams, and links can change, so please check official team or competition pages for final details.</p>
+      
+      <h2>Links to other sites</h2>
+      <p>Some links open other websites. Those websites are run by other people, and their pages and content may change. YashinTV does not host live match video.</p>
+    </article>
+  </div>
+</Layout>
+
+<!-- THIS STYLE BLOCK ONLY APPLIES TO THIS PAGE -->
+<style>
+  .support-page-wrapper {
+    width: 100%;
+    max-width: 980px;
+    min-height: calc(100vh - var(--nav-height) - 200px); /* Keeps footer down */
+    margin: 0 auto;
+    padding: 36px 24px 56px;
+  }
+
+  .support-card {
+    padding: clamp(24px, 4vw, 44px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .support-label {
+    margin: 0 0 8px;
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .support-card h1 {
+    margin: 0 0 18px;
+    color: var(--text);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    line-height: 1.2;
+  }
+
+  .support-card h2 {
+    margin: 28px 0 8px;
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+
+  .support-card p, 
+  .support-card li {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin: 0 0 14px;
+  }
+
+  .support-card ul {
+    margin: 10px 0 20px;
+    padding-left: 1.25rem;
+  }
+
+  .support-card li {
+    margin: 7px 0;
+  }
+
+  .support-card a {
+    color: var(--primary);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
+  .support-callout {
+    margin-top: 22px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+  }
+</style>
