@@ -122,6 +122,14 @@
     .info-box-section > .container { width: 100%; max-width: 900px; padding: 0 16px; }
     .supercounters-slot { width: 100%; max-width: 900px; overflow-x: auto; }
     .info-box { max-width: 100%; }
+    .adsterra-link { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; width: 100%; max-width: 900px; min-height: 250px; padding: 32px 38px; overflow: hidden; border: 0; border-radius: 16px; background: linear-gradient(115deg,#bd1717 0%,#ed271c 58%,#ff6500 100%); color: #fff; text-align: left; box-shadow: 0 12px 28px rgba(185,23,23,.22); }
+    .adsterra-copy { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: 9px; }
+    .adsterra-headline { max-width: 580px; color: #fff; font-family: 'Montserrat',sans-serif; font-size: clamp(1.8rem,4vw,2.7rem); font-weight: 800; line-height: 1.1; }
+    .adsterra-description { max-width: 560px; margin: 0; color: rgba(255,255,255,.9); font-size: 1rem; line-height: 1.55; }
+    .adsterra-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; padding: 13px 22px; border-radius: 10px; background: #ffd21f; color: #27200a; font-size: 1rem; font-weight: 800; box-shadow: 0 5px 14px rgba(80,30,0,.2); transition: transform .2s,filter .2s; }
+    .adsterra-link:hover .adsterra-action { transform: translateY(-2px); filter: brightness(1.04); }
+    .adsterra-art { display: flex; flex: 0 0 170px; width: 170px; height: 170px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: radial-gradient(circle at 35% 30%,#ffbd22,#f34416 68%,#bd1717); color: #fff; font-size: 5rem; box-shadow: inset 0 0 30px rgba(255,255,255,.2),0 12px 24px rgba(80,10,0,.2); }
+    @media (max-width: 600px) { .adsterra-link { min-height: 230px; padding: 24px 20px; gap: 8px; } .adsterra-headline { font-size: 1.7rem; } .adsterra-description { font-size: .92rem; } .adsterra-art { flex-basis: 76px; width: 76px; height: 76px; font-size: 2.2rem; } .adsterra-action { padding: 11px 16px; font-size: .92rem; } }
     @media (max-width: 768px) {
       body { font-size: 15px; }
       .site-header-inner { height: 64px; padding: 0 16px; }
@@ -199,7 +207,7 @@
     body.dark *::-webkit-scrollbar-thumb { background: #4b5563; }
 
   </style>
-
+<script data-cfasync="false" src="https://capitalhospitals.org/1/8f38affec0c292d20b79893c24eb647a"></script>
 </head>
 <body>
 <script>
@@ -249,10 +257,13 @@ window.addEventListener('storage', event => {
 
 <section class="info-box-section">
   <div class="container">
-    <a id="adsterraPlaceholder" class="info-box adsterra-link" href="#" target="_blank" rel="sponsored noopener noreferrer">
-      <span class="info-box-title">Advertisement</span>
-      <span class="info-box-text">Sponsored offer</span>
-      <span class="info-box-button">Learn More</span>
+    <a id="adsterraPlaceholder" class="info-box adsterra-link" href="https://beta.publishers.adsterra.com/referral/8WJEnh6d2y" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="Join Adsterra and earn money from your website">
+      <span class="adsterra-copy">
+        <span class="adsterra-headline">Earn Free Money</span>
+        <span class="adsterra-description">Earn from your website</span>
+        <span class="adsterra-action">Join Adsterra <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+      </span>
+      <span class="adsterra-art" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
     </a>
   </div>
 </section>
@@ -262,7 +273,7 @@ window.addEventListener('storage', event => {
 
 <script>
 (function(){
-  const ADSTERRA_DESTINATION = ''; // Add the Adsterra destination URL here when ready.
+  const ADSTERRA_DESTINATION = 'https://beta.publishers.adsterra.com/referral/8WJEnh6d2y';
   const initialUrl = new URL(window.location.href); initialUrl.hash = '';
   document.getElementById('canonical-url').href = initialUrl.href;
   document.getElementById('og-url').content = initialUrl.href;
